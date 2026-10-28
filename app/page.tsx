@@ -40,7 +40,7 @@ export default function Dashboard() {
     <div className={s.shell}>
       <aside className={s.sidebar}>
         <Link className={s.brand} href="/">
-          ◈ <span>Energy Signals</span>
+          ◈ <span>WattScope</span>
         </Link>
         <p className={s.eyebrow}>WORKSPACE</p>
         <div className={s.nav}>▦ &nbsp; Portfolio overview</div>
@@ -302,7 +302,7 @@ export default function Dashboard() {
           )}
         </section>
         <footer>
-          Energy Signals · Independent portfolio project · All data is synthetic
+          WattScope · Independent portfolio project · All data is synthetic
         </footer>
       </main>
     </div>

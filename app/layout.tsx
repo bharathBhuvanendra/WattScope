@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Energy Signals",
+  title: "WattScope",
   description:
     "A synthetic commercial-building electricity investigation dashboard.",
 };

@@ -1,4 +1,4 @@
-# Energy Signals
+# WattScope
 
 A small commercial-building electricity investigation dashboard built with Next.js, React, TypeScript, Recharts, and CSS Modules. All buildings and readings are synthetic. This independent portfolio project is not affiliated with Cambio.
 
