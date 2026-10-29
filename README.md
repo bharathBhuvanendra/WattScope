@@ -14,7 +14,7 @@ Choose a reporting year, scan the portfolio summary, filter buildings by increas
 
 - `lib/energy.ts`: supplied data types, annual validation, and comparison rules.
 - `lib/data.ts`: ten deterministic fictional buildings with monthly data for 2024–2025.
-- `app/page.tsx`: dashboard and derived presentation data.
+- `app/page.tsx`: restores the data source from URL parameters; `app/dashboard.tsx`: client dashboard and derived presentation data.
 - `app/page.module.css`: responsive visual design inspired by the supplied UI reference.
 - `tests/`: focused calculation and interaction tests.
 
@@ -44,7 +44,7 @@ Branches: `master` is the baseline, `qa` is available for verification, and ongo
 
 ## Public API data mode
 
-Use the Data source dropdown to switch between Synthetic data (2024–2025) and API data · BDG2 (2016–2017). Changing source resets the year, filter, and selection; records from the two sources are never mixed. API mode has loading, error, retry, and fetch controls. A failed fetch never silently displays synthetic records.
+Use the Data source dropdown to switch between Synthetic data (2024–2025) and API data · BDG2 (2016–2017). The selected source is preserved in the URL (`?source=api` or `?source=synthetic`), so returning after navigation or reloading restores the matching source, year, and attribution. API mode fetches its data again through the cached endpoint on mount. Changing source resets the year, filter, and selection; records from the two sources are never mixed. API mode has loading, error, retry, and fetch controls. A failed fetch never silently displays synthetic records.
 
 `GET /api/buildings` fetches the public BDG2 raw electricity CSV from GitHub's LFS media host. This is WattScope's API over a downloadable research dataset, not a third-party live utility API. It requires outbound HTTPS and no API key or paid service. The first fetch streams the full upstream CSV on the server, selecting only ten office/retail columns; only 240 monthly values are returned to the browser. The request has a 120-second timeout and a 600 MB input limit. Simultaneous requests share one download. The small aggregated response is cached in process memory for 24 hours; Fetch API data reuses that cache, and a server restart clears it. Deployments with short execution limits would need a scheduled import or persistent cache before production use.
 
