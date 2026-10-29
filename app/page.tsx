@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import { buildings } from "../lib/data";
 import { analyze, months } from "../lib/energy";
+import type { ApiDataset } from "../lib/api-data";
 import s from "./page.module.css";
 import ThemeControl from "./theme-control";
 import { Button, Select, GlassPanel, MetricCard, Badge, TableRow } from "./ui";
@@ -35,7 +36,60 @@ export default function Dashboard() {
     [filter, setFilter] = useState("all"),
     [sort, setSort] = useState("name"),
     [selected, setSelected] = useState<string | null>("building-1");
-  const rows = buildings
+  const [source, setSource] = useState("synthetic");
+  const [remote, setRemote] = useState<ApiDataset | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  async function loadRemote() {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setError("");
+    setRemote(null);
+    setSelected(null);
+    try {
+      const response = await fetch("/api/buildings", {
+        signal: controller.signal,
+      });
+      if (!response.ok)
+        throw new Error(
+          "Could not load the public electricity dataset. Please retry or switch to synthetic data.",
+        );
+      const data: ApiDataset = await response.json();
+      if (
+        !Array.isArray(data.buildings) ||
+        !data.buildings.length ||
+        !data.fetchedAt
+      )
+        throw new Error("Unexpected dataset response. Please retry.");
+      if (controller.signal.aborted) return;
+      setRemote(data);
+      setSelected(data.buildings[0].id);
+    } catch (cause) {
+      if (!controller.signal.aborted)
+        setError(
+          cause instanceof Error ? cause.message : "Could not load data.",
+        );
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  }
+  function changeSource(value: string) {
+    request.current?.abort();
+    setSource(value);
+    setFilter("all");
+    setYear(value === "api" ? 2017 : 2025);
+    setSelected(value === "api" ? null : "building-1");
+    setError("");
+    setLoading(false);
+    if (value === "api") void loadRemote();
+  }
+  const dataset =
+    source === "synthetic" ? buildings : (remote?.buildings ?? []);
+  const rows = dataset
     .map((building) => ({ building, ...analyze(building, year) }))
     .filter(
       (r) =>
@@ -63,7 +117,12 @@ export default function Dashboard() {
         <div className={s.sidebarNote}>
           A clearer view of
           <br />
-          your electricity data.<p>Synthetic portfolio · Demo</p>
+          your electricity data.
+          <p>
+            {source === "synthetic"
+              ? "Synthetic portfolio · Demo"
+              : "Public historical data · BDG2"}
+          </p>
         </div>
       </aside>
       <main className={s.main}>
@@ -75,23 +134,82 @@ export default function Dashboard() {
               Spot a signal. Explore the readings behind it.
             </p>
           </div>
-          <label>
-            Reporting year
-            <Select
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-            >
-              <option>2025</option>
-              <option>2024</option>
-            </Select>
-          </label>
+          <div className={s.sourceControls}>
+            <label>
+              Data source
+              <Select
+                value={source}
+                onChange={(e) => changeSource(e.target.value)}
+              >
+                <option value="synthetic">Synthetic data</option>
+                <option value="api">API data · BDG2</option>
+              </Select>
+            </label>
+            <label>
+              Reporting year
+              <Select
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+              >
+                {(source === "synthetic" ? [2025, 2024] : [2017, 2016]).map(
+                  (value) => (
+                    <option key={value}>{value}</option>
+                  ),
+                )}
+              </Select>
+            </label>
+          </div>
         </header>
         <div className={s.notice}>
           <span>
-            <Info aria-hidden="true" /> Synthetic dataset
+            <Info aria-hidden="true" />{" "}
+            {source === "synthetic"
+              ? "Synthetic dataset"
+              : "Public historical dataset"}
           </span>{" "}
-          Fictional buildings and readings for demonstration only.
+          {source === "synthetic" ? (
+            "Fictional buildings and readings for demonstration only."
+          ) : (
+            <>
+              BDG2 · Miller et al. (2020) · 2016–2017 · anonymized office and
+              retail buildings. Hourly kWh summed monthly; any missing or
+              invalid hour makes a month unavailable.
+              <a href="https://github.com/buds-lab/building-data-genome-project-2">
+                Source and attribution
+              </a>{" "}
+              ·
+              <a href="/data/BDG2-LICENSE.txt">
+                Source licence (Attribution-ShareAlike)
+              </a>
+              {remote && (
+                <small>
+                  Retrieved {new Date(remote.fetchedAt).toLocaleString("en-CA")}{" "}
+                  · cached up to 24 hours
+                </small>
+              )}
+            </>
+          )}
         </div>
+        {source === "api" && (
+          <div className={s.notice}>
+            {loading ? (
+              <p role="status">
+                Loading historical readings… The first download can take up to
+                two minutes.
+              </p>
+            ) : error ? (
+              <p role="alert">{error}</p>
+            ) : (
+              <p role="status">
+                {remote?.buildings.length ?? 0} buildings loaded from the public
+                dataset.
+              </p>
+            )}
+            <Button disabled={loading} onClick={() => void loadRemote()}>
+              {error ? "Retry API data" : "Fetch API data"}
+            </Button>
+          </div>
+        )}
         <section className={s.metrics} aria-label="Filtered portfolio summary">
           {[
             ["Buildings in view", rows.length, "Commercial properties"],
@@ -223,7 +341,7 @@ export default function Dashboard() {
               </tbody>
             </table>
           </div>
-          {!rows.length && (
+          {!rows.length && !loading && !error && (
             <p>
               No buildings match.{" "}
               <Button onClick={() => setFilter("all")}>Reset filters</Button>
@@ -361,7 +479,10 @@ export default function Dashboard() {
           )}
         </GlassPanel>
         <footer>
-          WattScope · Independent portfolio project · All data is synthetic
+          WattScope · Independent portfolio project ·{" "}
+          {source === "synthetic"
+            ? "All data is synthetic"
+            : "BDG2 historical measurements · Not live utility data"}
         </footer>
       </main>
     </div>

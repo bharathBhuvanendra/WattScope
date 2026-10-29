@@ -1,6 +1,6 @@
 # WattScope
 
-A small commercial-building electricity investigation dashboard built with Next.js, React, TypeScript, Recharts, and CSS Modules. All buildings and readings are synthetic. This independent portfolio project is not affiliated with Cambio.
+A small commercial-building electricity investigation dashboard built with Next.js, React, TypeScript, Recharts, and CSS Modules. Synthetic mode uses fictional buildings and readings. API mode uses public historical measurements from Building Data Genome 2 (BDG2). This independent portfolio project is not affiliated with Cambio.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ The electricity summary sums only available annual totals and explicitly labels 
 
 ## Engineering decisions
 
-The data model preserves `null` separately from zero. Validation is pure and separate from React so it can be tested directly. UI state contains only reporting year, filter, sort, and selected ID. Totals, statuses, counts, and chart series are derived during render; ten buildings do not justify memoization or an external state library. Local deterministic TypeScript data avoids network and API complexity while preserving the supplied model. CSS Modules keep styles scoped.
+The data model preserves `null` separately from zero. Validation is pure and separate from React so it can be tested directly. UI state contains reporting year, filter, sort, selected ID, data source, and remote request state. Totals, statuses, counts, and chart series are derived during render; ten buildings do not justify memoization or an external state library. Synthetic mode uses deterministic TypeScript fixtures. API mode calls a same-origin server route, which streams the public source CSV and returns a small monthly dataset using the same Building model. CSS Modules keep styles scoped.
 
 Native buttons, labeled selects, semantic tables, visible focus rings, and text status labels support keyboard and assistive technology use. The monthly table provides the values behind the chart. Narrow screens stack cards and use horizontally scrollable tables.
 
@@ -38,6 +38,18 @@ Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Unit t
 
 ## Limitations and future work
 
-No persistence, authentication, utility integrations, emissions estimates, or backend. The fixture demonstrates null months and a zero baseline; malformed records are covered in unit tests. Visual browser QA and manual screen-reader testing remain separate checks. Future improvements could include user-provided file validation and additional chart accessibility testing.
+No persistence, authentication, live utility integrations, or emissions estimates. One Node.js API route imports public historical readings. The fixture demonstrates null months and a zero baseline; malformed records are covered in unit tests. Visual browser QA and manual screen-reader testing remain separate checks. Future improvements could include user-provided file validation and additional chart accessibility testing.
 
 Branches: `master` is the baseline, `qa` is available for verification, and ongoing implementation uses `dev`. No deployment is configured.
+
+## Public API data mode
+
+Use the Data source dropdown to switch between Synthetic data (2024–2025) and API data · BDG2 (2016–2017). Changing source resets the year, filter, and selection; records from the two sources are never mixed. API mode has loading, error, retry, and fetch controls. A failed fetch never silently displays synthetic records.
+
+`GET /api/buildings` fetches the public BDG2 raw electricity CSV from GitHub's LFS media host. This is WattScope's API over a downloadable research dataset, not a third-party live utility API. It requires outbound HTTPS and no API key or paid service. The first fetch streams the full upstream CSV on the server, selecting only ten office/retail columns; only 240 monthly values are returned to the browser. The request has a 120-second timeout and a 600 MB input limit. Simultaneous requests share one download. The small aggregated response is cached in process memory for 24 hours; Fetch API data reuses that cache, and a server restart clears it. Deployments with short execution limits would need a scheduled import or persistent cache before production use.
+
+Every month requires the full expected set of unique hourly labels, with finite non-negative kWh. Missing, duplicate, negative, or invalid hours make that month null. February 2016 includes leap day. Zero values are kept as supplied, not interpreted as verified operational zeros. Source-local hourly labels remain unchanged; no timezone conversion or estimation is performed. All 24 months are returned for each building, including unavailable ones.
+
+Source and citation: Miller et al., *The Building Data Genome Project 2*, Scientific Data 7, 368 (2020), https://doi.org/10.1038/s41597-020-00712-x. Source: https://github.com/buds-lab/building-data-genome-project-2. The upstream repository's original Attribution-ShareAlike licence is preserved in `public/data/BDG2-LICENSE.txt`; data adaptations retain those terms. Detailed attribution and transformations are in `public/data/README.md`. The licence applies to imported data and its adaptations separately from application code. No endorsement is implied.
+
+Run `node scripts/check-api.mjs` on Node 22.18+ with network access for a real upstream smoke check. Unit and UI tests remain offline. The live check returned ten buildings, 240 monthly entries, and 207 complete monthly totals; source data may change. Browser visual and screen-reader QA remain unverified for the new controls.
