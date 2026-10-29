@@ -2,6 +2,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
+  LayoutGrid,
+  Building2,
+  Zap,
+  ChartNoAxesColumnIncreasing,
+  TriangleAlert,
+  Info,
+  CircleCheck,
+  TrendingUp,
+} from "lucide-react";
+import {
   Area,
   AreaChart,
   CartesianGrid,
@@ -13,6 +24,8 @@ import {
 import { buildings } from "../lib/data";
 import { analyze, months } from "../lib/energy";
 import s from "./page.module.css";
+import ThemeControl from "./theme-control";
+import { Button, Select, GlassPanel, MetricCard, Badge, TableRow } from "./ui";
 const number = (v: number | null) =>
   v === null ? "Unavailable" : v.toLocaleString("en-CA");
 const percent = (v: number | null) =>
@@ -40,10 +53,13 @@ export default function Dashboard() {
     <div className={s.shell}>
       <aside className={s.sidebar}>
         <Link className={s.brand} href="/">
-          ◈ <span>WattScope</span>
+          <Activity aria-hidden="true" /> <span>WattScope</span>
         </Link>
+        <ThemeControl />
         <p className={s.eyebrow}>WORKSPACE</p>
-        <div className={s.nav}>▦ &nbsp; Portfolio overview</div>
+        <div className={s.nav}>
+          <LayoutGrid aria-hidden="true" /> Portfolio overview
+        </div>
         <div className={s.sidebarNote}>
           A clearer view of
           <br />
@@ -61,18 +77,20 @@ export default function Dashboard() {
           </div>
           <label>
             Reporting year
-            <select
+            <Select
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
             >
               <option>2025</option>
               <option>2024</option>
-            </select>
+            </Select>
           </label>
         </header>
         <div className={s.notice}>
-          <span>◉ &nbsp; Synthetic dataset</span> Fictional buildings and
-          readings for demonstration only.
+          <span>
+            <Info aria-hidden="true" /> Synthetic dataset
+          </span>{" "}
+          Fictional buildings and readings for demonstration only.
         </div>
         <section className={s.metrics} aria-label="Filtered portfolio summary">
           {[
@@ -92,15 +110,24 @@ export default function Dashboard() {
               rows.filter((r) => r.incomplete).length,
               "One or both years need readings",
             ],
-          ].map(([label, value, note]) => (
-            <article className={s.card} key={label}>
-              <p className={s.muted}>{label}</p>
-              <strong className={s.metric}>{value}</strong>
-              <small>{note}</small>
-            </article>
+          ].map(([label, value, note], index) => (
+            <MetricCard
+              key={label}
+              label={label}
+              value={value}
+              note={note}
+              icon={[
+                Building2,
+                Zap,
+                ChartNoAxesColumnIncreasing,
+                TriangleAlert,
+              ].map((Icon, i) =>
+                i === index ? <Icon key={i} aria-hidden="true" /> : null,
+              )}
+            />
           ))}
         </section>
-        <section className={s.card}>
+        <GlassPanel>
           <div className={s.sectionHead}>
             <div>
               <h2>Your portfolio</h2>
@@ -118,21 +145,21 @@ export default function Dashboard() {
                 ["increased", "Usage increased"],
                 ["incomplete", "Incomplete data"],
               ].map(([value, label]) => (
-                <button
+                <Button
                   key={value}
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                 >
                   {label}
-                </button>
+                </Button>
               ))}
             </fieldset>
             <label>
               Sort by
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              <Select value={sort} onChange={(e) => setSort(e.target.value)}>
                 <option value="name">Building name</option>
                 <option value="change">YoY change ↓</option>
-              </select>
+              </Select>
             </label>
           </div>
           <div className={s.scroll}>
@@ -151,18 +178,18 @@ export default function Dashboard() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr
+                  <TableRow
                     key={r.building.id}
-                    data-selected={active?.building.id === r.building.id}
+                    selected={active?.building.id === r.building.id}
                   >
                     <td>
-                      <button
+                      <Button
                         className={s.building}
                         aria-pressed={active?.building.id === r.building.id}
                         onClick={() => setSelected(r.building.id)}
                       >
                         {r.building.name}
-                      </button>
+                      </Button>
                       <small>{r.building.type}</small>
                     </td>
                     <td>{number(r.current.total)}</td>
@@ -172,19 +199,26 @@ export default function Dashboard() {
                       <span className={s.muted}>· {year}</span>
                     </td>
                     <td>
-                      <span
-                        className={
+                      <Badge
+                        kind={
                           r.incomplete
-                            ? s.warning
+                            ? "incomplete"
                             : r.increased
-                              ? s.increase
-                              : s.badge
+                              ? "increased"
+                              : "complete"
                         }
                       >
+                        {r.incomplete ? (
+                          <TriangleAlert aria-hidden="true" />
+                        ) : r.increased ? (
+                          <TrendingUp aria-hidden="true" />
+                        ) : (
+                          <CircleCheck aria-hidden="true" />
+                        )}
                         {r.status}
-                      </span>
+                      </Badge>
                     </td>
-                  </tr>
+                  </TableRow>
                 ))}
               </tbody>
             </table>
@@ -192,11 +226,11 @@ export default function Dashboard() {
           {!rows.length && (
             <p>
               No buildings match.{" "}
-              <button onClick={() => setFilter("all")}>Reset filters</button>
+              <Button onClick={() => setFilter("all")}>Reset filters</Button>
             </p>
           )}
-        </section>
-        <section className={s.card} aria-label="Building investigation">
+        </GlassPanel>
+        <GlassPanel aria-label="Building investigation">
           {active ? (
             <>
               <div className={s.sectionHead}>
@@ -229,24 +263,49 @@ export default function Dashboard() {
                       previous: active.previous.values[i],
                     }))}
                   >
-                    <CartesianGrid stroke="#edf0f3" vertical={false} />
-                    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-                    <YAxis tickLine={false} axisLine={false} width={65} />
+                    <CartesianGrid
+                      stroke="var(--glass-border)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      tick={{ fill: "var(--muted)" }}
+                      dataKey="month"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      tick={{ fill: "var(--muted)" }}
+                      tickLine={false}
+                      axisLine={false}
+                      width={65}
+                    />
                     <Tooltip
+                      contentStyle={{
+                        background: "var(--surface)",
+                        borderColor: "var(--border)",
+                        color: "var(--text)",
+                      }}
+                      labelStyle={{ color: "var(--text)" }}
                       formatter={(value) => `${number(Number(value))} kWh`}
                     />
                     <Area
                       name={String(year - 1)}
                       dataKey="previous"
-                      stroke="#b497e9"
-                      fill="#eee6fa"
+                      stroke="var(--chart-previous)"
+                      fill="var(--chart-previous-fill)"
+                      fillOpacity={0.18}
+                      strokeWidth={2}
+                      dot={{ r: 3, fill: "var(--chart-previous)" }}
                       connectNulls={false}
                     />
                     <Area
                       name={String(year)}
                       dataKey="current"
-                      stroke="#009d97"
-                      fill="#cbe9e5"
+                      stroke="var(--chart-current)"
+                      fill="var(--chart-current-fill)"
+                      fillOpacity={0.22}
+                      strokeWidth={2}
+                      dot={{ r: 3, fill: "var(--chart-current)" }}
                       connectNulls={false}
                     />
                   </AreaChart>
@@ -276,7 +335,7 @@ export default function Dashboard() {
                     </thead>
                     <tbody>
                       {months.map((month, i) => (
-                        <tr key={month}>
+                        <TableRow key={month}>
                           <th>{month}</th>
                           <td>
                             {active.current.values[i] === null
@@ -288,7 +347,7 @@ export default function Dashboard() {
                               ? "Missing / invalid"
                               : number(active.previous.values[i])}
                           </td>
-                        </tr>
+                        </TableRow>
                       ))}
                     </tbody>
                   </table>
@@ -300,7 +359,7 @@ export default function Dashboard() {
               Select a visible building to investigate its electricity readings.
             </p>
           )}
-        </section>
+        </GlassPanel>
         <footer>
           WattScope · Independent portfolio project · All data is synthetic
         </footer>

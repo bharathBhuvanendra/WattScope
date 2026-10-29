@@ -1,0 +1,46 @@
+{
+  "fileKey": "WzYxP5LxlGQNlbmiscg5mf",
+  "sessionId": "5503a877-9697-4355-8e5f-e79a16ac06df",
+  "scope": "WattScope v1 blue glass library",
+  "collections": {
+    "primitives": "VariableCollectionId:2:2",
+    "color": "VariableCollectionId:2:3",
+    "dimensions": "VariableCollectionId:2:4"
+  },
+  "modes": {
+    "Dark": "2:1",
+    "Light": "2:2"
+  },
+  "variables": {
+    "background": "VariableID:2:14",
+    "text": "VariableID:2:15",
+    "muted": "VariableID:2:16",
+    "accent": "VariableID:2:17",
+    "surface": "VariableID:2:18",
+    "surface-muted": "VariableID:2:19",
+    "border": "VariableID:2:20",
+    "selected": "VariableID:2:21",
+    "chart-current": "VariableID:2:22",
+    "chart-previous": "VariableID:2:23"
+  },
+  "completedSteps": [
+    "discovery",
+    "tokens"
+  ],
+  "components": {
+    "TableRow": "4:45",
+    "GlassPanel": "4:31",
+    "MetricCard": "4:36",
+    "Badge": "4:20",
+    "Select": "4:27",
+    "Button": "4:13"
+  },
+  "pages": {
+    "Foundations": "0:1",
+    "Components": "4:2"
+  },
+  "reviews": {
+    "Dark": "4:46",
+    "Light": "5:24"
+  }
+}

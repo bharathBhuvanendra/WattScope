@@ -1,0 +1,87 @@
+@import "./tokens.css";
+
+:root {
+  --glass-fill: color-mix(in srgb, var(--surface) 78%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--accent) 13%, transparent);
+  --glass-border: color-mix(in srgb, var(--border) 48%, transparent);
+  --glass-rim: color-mix(in srgb, var(--accent) 35%, transparent);
+  --selected-border: color-mix(in srgb, var(--accent) 50%, var(--glass-border));
+  --glass-shadow: color-mix(in srgb, var(--navy-950) 18%, transparent);
+  --glass-background:
+    linear-gradient(135deg, var(--glass-highlight), transparent 48%),
+    var(--glass-fill);
+  --glass-elevation:
+    inset 0 1px 0 var(--glass-rim), 0 8px 24px var(--glass-shadow);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-border: var(--glass-border);
+  --focus: var(--accent);
+  --shadow: var(--glass-shadow);
+  --success: var(--accent);
+  --success-bg: var(--accent-soft);
+  --warning: var(--text);
+  --warning-bg: color-mix(in srgb, var(--chart-previous) 18%, transparent);
+  --increase: var(--accent);
+  --increase-bg: var(--accent-soft);
+  --chart-current-fill: var(--chart-current);
+  --chart-previous-fill: var(--chart-previous);
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+button,
+select,
+summary,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+select option {
+  color: var(--text);
+  background: var(--surface);
+}
+.theme-control {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--spacing-xl);
+  min-width: 0;
+}
+.theme-control legend {
+  color: var(--muted);
+  font-size: var(--typography-caption);
+  margin-bottom: var(--spacing-md);
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xs);
+}
+.theme-control .theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-xs);
+  font-size: var(--typography-caption);
+  min-height: 72px;
+}
+.theme-option svg {
+  width: 20px;
+  height: 20px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-fill: var(--surface);
+    --glass-highlight: transparent;
+  }
+}
+@media (forced-colors: active) {
+  button,
+  select,
+  summary {
+    border: 1px solid ButtonText;
+  }
+}
