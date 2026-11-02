@@ -3,9 +3,22 @@ import type {
   HTMLAttributes,
   ReactNode,
   SelectHTMLAttributes,
+  PointerEvent,
 } from "react";
 import s from "./page.module.css";
 import { ChevronDown } from "lucide-react";
+
+export function trackGlassPointer(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+  const panel = event.currentTarget;
+  const bounds = panel.getBoundingClientRect();
+  panel.style.setProperty("--pointer-x", `${event.clientX - bounds.left}px`);
+  panel.style.setProperty("--pointer-y", `${event.clientY - bounds.top}px`);
+  panel.dataset.pointerInside = "true";
+}
+export function clearGlassPointer(event: PointerEvent<HTMLElement>) {
+  delete event.currentTarget.dataset.pointerInside;
+}
 
 export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} />;
@@ -20,7 +33,12 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 }
 export function GlassPanel(props: HTMLAttributes<HTMLElement>) {
   return (
-    <section {...props} className={`${s.card} ${props.className ?? ""}`} />
+    <section
+      onPointerMove={trackGlassPointer}
+      onPointerLeave={clearGlassPointer}
+      {...props}
+      className={`${s.card} ${props.className ?? ""}`}
+    />
   );
 }
 export function MetricCard({
@@ -35,7 +53,11 @@ export function MetricCard({
   icon: ReactNode;
 }) {
   return (
-    <article className={`${s.card} ${s.metricCard}`}>
+    <article
+      onPointerMove={trackGlassPointer}
+      onPointerLeave={clearGlassPointer}
+      className={`${s.card} ${s.metricCard}`}
+    >
       <span className={s.metricIcon}>{icon}</span>
       <div>
         <p className={s.metricLabel}>{label}</p>

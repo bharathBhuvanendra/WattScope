@@ -1,17 +1,36 @@
 @import "./tokens.css";
 
 :root {
-  --glass-fill: color-mix(in srgb, var(--surface) 78%, transparent);
-  --glass-highlight: color-mix(in srgb, var(--accent) 13%, transparent);
-  --glass-border: color-mix(in srgb, var(--border) 48%, transparent);
-  --glass-rim: color-mix(in srgb, var(--accent) 35%, transparent);
+  --glass-fill: color-mix(in srgb, var(--surface) 28%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--white) 0%, transparent);
+  --glass-border: color-mix(in srgb, var(--accent) 18%, transparent);
+  --glass-rim: color-mix(in srgb, var(--accent) 8%, transparent);
+  --sidebar-glass-fill: color-mix(in srgb, var(--surface) 18%, transparent);
+  --sidebar-glass-sheen: color-mix(in srgb, var(--white) 0%, transparent);
+  --sidebar-glass-edge: color-mix(in srgb, var(--accent) 25%, transparent);
+  --sidebar-glass-blur: 24px;
+  --aurora-soft: color-mix(in srgb, var(--blue-500) 30%, transparent);
+  --aurora-light: color-mix(in srgb, var(--blue-300) 18%, transparent);
+  --panel-gradient:
+    radial-gradient(ellipse at top left, var(--aurora-light), transparent 30%),
+    radial-gradient(ellipse at top right, var(--aurora-light), transparent 30%),
+    radial-gradient(
+      ellipse at bottom left,
+      var(--aurora-light),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at bottom right,
+      var(--aurora-light),
+      transparent 30%
+    );
+  --pointer-glow: color-mix(in srgb, var(--blue-300) 12%, transparent);
+  --glass-hover: color-mix(in srgb, var(--accent) 18%, transparent);
+  --glass-press: color-mix(in srgb, var(--accent) 26%, transparent);
   --selected-border: color-mix(in srgb, var(--accent) 50%, var(--glass-border));
   --glass-shadow: color-mix(in srgb, var(--navy-950) 18%, transparent);
-  --glass-background:
-    linear-gradient(135deg, var(--glass-highlight), transparent 48%),
-    var(--glass-fill);
-  --glass-elevation:
-    inset 0 1px 0 var(--glass-rim), 0 8px 24px var(--glass-shadow);
+  --glass-background: var(--glass-fill);
+  --glass-elevation: 0 0 20px var(--glass-shadow);
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-border: var(--glass-border);
   --focus: var(--accent);
@@ -76,6 +95,8 @@ select option {
   :root {
     --glass-fill: var(--surface);
     --glass-highlight: transparent;
+    --sidebar-glass-fill: var(--surface);
+    --sidebar-glass-sheen: transparent;
   }
 }
 @media (forced-colors: active) {
