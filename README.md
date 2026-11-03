@@ -53,3 +53,9 @@ Every month requires the full expected set of unique hourly labels, with finite 
 Source and citation: Miller et al., *The Building Data Genome Project 2*, Scientific Data 7, 368 (2020), https://doi.org/10.1038/s41597-020-00712-x. Source: https://github.com/buds-lab/building-data-genome-project-2. The upstream repository's original Attribution-ShareAlike licence is preserved in `public/data/BDG2-LICENSE.txt`; data adaptations retain those terms. Detailed attribution and transformations are in `public/data/README.md`. The licence applies to imported data and its adaptations separately from application code. No endorsement is implied.
 
 Run `node scripts/check-api.mjs` on Node 22.18+ with network access for a real upstream smoke check. Unit and UI tests remain offline. The live check returned ten buildings, 240 monthly entries, and 207 complete monthly totals; source data may change. Browser visual and screen-reader QA remain unverified for the new controls.
+
+## Ask Wattscope
+
+The portfolio briefing and suggested questions run locally. For free-form questions, add `OPENAI_API_KEY` to `.env.local` and restart the dev server. Optionally set `OPENAI_MODEL` to a Responses API model that supports Structured Outputs. The default is `gpt-4o-mini`. Keep the key server-side and out of source control.
+
+The assistant endpoint loads the selected dataset and calculates the facts before sending the question and scoped electricity readings to OpenAI. Follow-ups use up to four prior answers from the same scope. Changing the source or year starts a fresh chat. Add authentication or rate limiting before enabling a funded key on a public deployment.
