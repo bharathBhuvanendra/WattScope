@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun, Monitor } from "lucide-react";
-import { Button } from "./ui";
 
 type Theme = "system" | "light" | "dark";
 const key = "wattscope-theme";
@@ -32,40 +31,38 @@ function subscribe(callback: () => void) {
     window.removeEventListener("wattscope-theme-change", callback);
   };
 }
+
 export default function ThemeControl() {
-  const theme = useSyncExternalStore(subscribe, preference, () => "system" as Theme);
+  const theme = useSyncExternalStore(
+    subscribe,
+    preference,
+    () => "system" as Theme,
+  );
+  const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   return (
-    <fieldset className="theme-control">
-      <legend>Appearance</legend>
-      <div className="theme-options">
-        {(
-          [
-            { value: "dark", label: "Dark", Icon: Moon },
-            { value: "light", label: "Light", Icon: Sun },
-            { value: "system", label: "System", Icon: Monitor },
-          ] as const
-        ).map(({ value, label, Icon }) => (
-          <Button
-            key={value}
-            type="button"
-            className="theme-option"
-            aria-pressed={theme === value}
-            onClick={() => {
-              document.documentElement.dataset.theme = value;
-              try {
-                localStorage.setItem(key, value);
-              } catch {
-                /* Allow session-only preference. */
-              }
-              window.dispatchEvent(new Event("wattscope-theme-change"));
-            }}
-          >
-            <Icon aria-hidden="true" />
-            {label}
-          </Button>
-        ))}
-      </div>
-    </fieldset>
+    <label
+      className="appearance-picker"
+      title="Default follows your device’s appearance"
+    >
+      <Icon size={15} aria-hidden="true" />
+      <select
+        aria-label="UI appearance"
+        value={theme}
+        onChange={(event) => {
+          const value = event.target.value;
+          document.documentElement.dataset.theme = value;
+          try {
+            localStorage.setItem(key, value);
+          } catch {
+            /* Keep the session preference. */
+          }
+          window.dispatchEvent(new Event("wattscope-theme-change"));
+        }}
+      >
+        <option value="system">Default</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
   );
 }
-

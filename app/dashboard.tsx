@@ -24,6 +24,8 @@ import {
 import type { ApiDataset } from "../lib/api-data";
 import { Button, Select } from "./ui";
 import "./make-dashboard.css";
+import "./make-appearance.css";
+import ThemeControl from "./theme-control";
 import WattAssistant, { Spark, type Scope } from "./watt-assistant";
 type Filter = "all" | "usage" | "gaps";
 const number = (n: number | null) =>
@@ -345,6 +347,7 @@ export default function Dashboard({
               ? "DEMO ENVIRONMENT"
               : "PUBLIC HISTORICAL DATA"}
           </span>
+          <ThemeControl />
         </header>
         <main>
           <section
@@ -518,7 +521,8 @@ export default function Dashboard({
               <h2>Your portfolio has a story. Let’s unpack it.</h2>
               <p>
                 <strong>{usageCount} usage increases</strong> to investigate.{" "}
-                <strong>{gapCount} data gaps</strong> to resolve.
+                <strong>{gapCount} data gaps</strong> to resolve. Ask a question
+                and find your next step.
               </p>
             </div>
             <Button
@@ -1061,7 +1065,7 @@ export default function Dashboard({
                                   <Area
                                     name={String(year - 1)}
                                     dataKey="previous"
-                                    stroke="#a5b0b9"
+                                    stroke="var(--portfolio-trend-previous)"
                                     strokeDasharray="4 4"
                                     fill="transparent"
                                     fillOpacity={0}
@@ -1073,8 +1077,8 @@ export default function Dashboard({
                                   <Area
                                     name={String(year)}
                                     dataKey="current"
-                                    stroke="#647b36"
-                                    fill="#eff3e6"
+                                    stroke="var(--portfolio-trend-current)"
+                                    fill="var(--portfolio-trend-fill)"
                                     fillOpacity={1}
                                     strokeWidth={2}
                                     isAnimationActive={false}
