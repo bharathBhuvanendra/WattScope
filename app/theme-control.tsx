@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Moon, Sun, Monitor } from "lucide-react";
 
 type Theme = "system" | "light" | "dark";
@@ -33,6 +33,9 @@ function subscribe(callback: () => void) {
 }
 
 export default function ThemeControl() {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = preference();
+  }, []);
   const theme = useSyncExternalStore(
     subscribe,
     preference,

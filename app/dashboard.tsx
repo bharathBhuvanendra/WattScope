@@ -357,7 +357,6 @@ export default function Dashboard({
           >
             <div className="page-heading">
               <div>
-                <div className="eyebrow">YOUR PORTFOLIO, IN PERSPECTIVE</div>
                 <h1 id="page-title">Electricity dashboard</h1>
                 <p>Spot a signal. Explore the readings behind it.</p>
               </div>
@@ -856,15 +855,6 @@ export default function Dashboard({
                     </div>
                   )}
                 </div>
-                <div className="table-footer">
-                  <span>
-                    Showing {filtered.length} of {buildings.length} buildings
-                  </span>
-                  <span>
-                    Annual change: 12 months in both years and a nonzero
-                    baseline.
-                  </span>
-                </div>
               </section>
             </div>
             <div className="context-panel" ref={contextPanel} tabIndex={-1}>
@@ -1036,15 +1026,16 @@ export default function Dashboard({
                                     vertical={false}
                                   />
                                   <XAxis
-                                    interval={1}
-                                    tick={{ fill: "#75816e", fontSize: 10 }}
+                                    interval="preserveStartEnd"
+                                    minTickGap={12}
+                                    tick={{ fill: "currentColor", fontSize: 15 }}
                                     dataKey="month"
                                     tickLine={false}
                                     axisLine={false}
                                   />
                                   <YAxis
-                                    width={37}
-                                    tick={{ fontSize: 10, fill: "#75816e" }}
+                                    width={64}
+                                    tick={{ fontSize: 15, fill: "currentColor" }}
                                     axisLine={false}
                                     tickLine={false}
                                     tickFormatter={(value) =>

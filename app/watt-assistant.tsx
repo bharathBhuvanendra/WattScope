@@ -601,10 +601,6 @@ export default function WattAssistant({
             )}
           </p>
         )}
-        <p className="ai-disclaimer">
-          Free-form questions and scoped readings are sent to OpenAI. Verify
-          answers against the building records.
-        </p>
       </div>
     </aside>
   );
