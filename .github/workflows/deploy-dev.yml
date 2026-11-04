@@ -20,6 +20,7 @@ jobs:
     env:
       VERCEL_ORG_ID: team_kdULIwvvqCHtxnAAYG1vyX6O
       VERCEL_PROJECT_ID: prj_pmkWLSIYPsogQxrofz32aWAV9X9h
+      VERCEL_TEAM: bharathbhuvanendra-4657s-projects
       VERCEL_CLI_VERSION: '58.4.4'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -43,7 +44,22 @@ jobs:
             echo "::error::Add VERCEL_TOKEN to the GitHub dev environment, then rerun this workflow."
             exit 1
           fi
-          vercel pull --yes --environment=preview --git-branch=dev
+          node --input-type=module <<'JS'
+          const { VERCEL_ORG_ID, VERCEL_PROJECT_ID, VERCEL_TOKEN } = process.env;
+          const url = new URL(`https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}`);
+          url.searchParams.set("teamId", VERCEL_ORG_ID);
+          const response = await fetch(url, {
+            headers: { Authorization: `Bearer ${VERCEL_TOKEN}` },
+          });
+          if (!response.ok) {
+            const body = await response.json().catch(() => null);
+            const code = body?.error?.code;
+            const detail = typeof code === "string" && /^[a-z_]+$/.test(code) ? `, ${code}` : "";
+            console.error(`::error::Vercel project access check failed (HTTP ${response.status}${detail}).`);
+            process.exitCode = 1;
+          }
+          JS
+          vercel pull --yes --environment=preview --git-branch=dev --scope "$VERCEL_TEAM"
       - name: Build WattScope
         run: vercel build
       - name: Deploy preview
@@ -51,7 +67,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          deployment_url="$(vercel deploy --prebuilt)"
+          deployment_url="$(vercel deploy --prebuilt --scope "$VERCEL_TEAM")"
           if [[ ! "$deployment_url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app/?$ ]]; then
             echo "::error::Vercel did not return a valid preview URL."
             exit 1
