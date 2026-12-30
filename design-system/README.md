@@ -17,16 +17,18 @@ Editing a primitive updates all aliases after generation. Editing an alias chang
 
 ## Components
 
-All reusable React primitives are exported from `app/ui.tsx`. Their visual rules live in `app/page.module.css`. `ThemeControl` provides persistent Dark / Light / System selection with cross-tab synchronization.
+`app/ui.tsx` exports the primitives mapped below, styled by `app/page.module.css`. The redesigned dashboard also uses `app/make-dashboard.css` for layout and `app/make-appearance.css` for the appearance picker and dark-mode overrides. The assistant uses `app/watt-assistant.css`.
 
-| React component | Figma component set | Use |
-| --- | --- | --- |
-| Button | 4:13 | Default, hover, selected, focus, disabled controls |
-| Badge | 4:20 | Explicit complete, increased and incomplete labels |
-| Select | 4:27 | Native keyboard-accessible dropdowns |
-| GlassPanel | 4:31 | Translucent content sections |
-| MetricCard | 4:36 | Summary label, value, note and icon |
-| TableRow | 4:45 | Building rows and selection |
+`ThemeControl` renders the **UI appearance** dropdown with Default, Light, and Dark options. Default follows the device preference. The picker stores the selection under `wattscope-theme` in browser local storage and syncs changes across tabs.
+
+| React component | Figma component set | Use                                                |
+| --------------- | ------------------- | -------------------------------------------------- |
+| Button          | 4:13                | Default, hover, selected, focus, disabled controls |
+| Badge           | 4:20                | Explicit complete, increased and incomplete labels |
+| Select          | 4:27                | Native keyboard-accessible dropdowns               |
+| GlassPanel      | 4:31                | Translucent content sections                       |
+| MetricCard      | 4:36                | Summary label, value, note and icon                |
+| TableRow        | 4:45                | Building rows and selection                        |
 
 Hosted Code Connect could not be activated: Figma restricts it to Organization/Enterprise plans. The table above is the local implementation mapping.
 
@@ -37,4 +39,4 @@ The canvas uses one flat color. Only panels use a faint local reflection over a 
 ## Verification
 
 Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`.
-Figma foundations and Light/Dark component specimens were visually inspected. Local browser verification is blocked by the desktop automation runtime failing to initialize its sandbox; production build and automated interaction tests passed.
+Theme tests cover the appearance picker. Browser checks should cover Default under both device preferences, explicit Light and Dark settings, and the dashboard and assistant layouts at narrow widths.
